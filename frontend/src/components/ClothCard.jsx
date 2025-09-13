@@ -1,11 +1,8 @@
 import React,{useState,useEffect} from 'react';
 import axios from "axios";
-import Cookies from 'js-cookie';
-import { useUser, SignInButton } from '@clerk/clerk-react';
 
 const ClothCard=()=>{
 
-   const { isSignedIn, user } = useUser();
    const [clothes, setClothes] = useState([]);
    const [selectedCard,setSelectedCard]=useState(null);
    const [uploadedImage, setUploadedImage]=useState(null);
@@ -27,19 +24,15 @@ const ClothCard=()=>{
 
 
    const handleButtonClick = (item) => {
-    if (isSignedIn) {
         setSelectedCard(item.id);
-        setEnlargedCard(item.id);
         setSwappedImage(null);
-    }
-};
+   };
 
 
 
    const handleImageUpload = (event)=>{
        const file = event.target.files[0];
        if (file){
-           Cookies.set('uploadedImage',file,{expires:1});
            setUploadedImage(URL.createObjectURL(file));
            console.log(URL.createObjectURL(file))
        }
@@ -106,7 +99,6 @@ const ClothCard=()=>{
     const handleDeleteImage = () => {
         setUploadedImage(null);
         setSwappedImage(null);
-        Cookies.remove('uploadedImage');
         // Reset the file input
         const fileInput = document.querySelector('input[type="file"]');
         if (fileInput) {
@@ -120,28 +112,20 @@ return (
         {clothes.map((item) => (
             <div key={item.id} className="bg-white shadow-lg rounded-lg overflow-hidden flex flex-col">
                 <div className="h-96 overflow-hidden">
-                    <img src={item.image} alt={item.description} className="w-full h-96 object-cover" />
+                    <img src={item.image} alt={item.description} className="w-full h-96 object-contain" />
                 </div>
                 <div className="p-4 flex-grow flex flex-col">
                     <div className="flex justify-between mb-2">
                         <p className="text-gray-700 font-semibold">{item.description}</p>
                         <p className="text-gray-500 font-bold">${item.price}</p>
                     </div>
-                    {isSignedIn ? (
-                        <button
-                            className="mt-2 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition duration-300"
-                            onClick={() => handleButtonClick(item)}
-                        >
-                            Want to fit yourself in this fit?<br></br> <span className="underline ">Click here!</span>
-                        </button>
-                    ) : (
-                        <SignInButton mode="modal">
-                            <button className="mt-2 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition duration-300">
-                                Sign in to try on
-                            </button>
-                        </SignInButton>
-                    )}
-                    {isSignedIn && selectedCard === item.id && (
+                    <button
+                        className="mt-2 bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-700 transition duration-300"
+                        onClick={() => handleButtonClick(item)}
+                    >
+                        Want to fit yourself in this fit?<br></br> <span className="underline ">Click here!</span>
+                    </button>
+                    {selectedCard === item.id && (
                         <div className="mt-4">
                             <p className="mb-2">Upload your photo which has your full face:</p>
                             <div className="flex gap-2 justify-center">
